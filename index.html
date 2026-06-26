@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Jazzy Productions — Launch Dashboard</title>
+<style>
+  :root {
+    --black: #0c0c0c;
+    --dark: #141414;
+    --card: #1a1a1a;
+    --border: #242424;
+    --chrome: #C0C0C0;
+    --green: #7ed321;
+    --gold: #D4AF37;
+    --red: #ff3b30;
+    --blue: #0a84ff;
+    --purple: #bf5af2;
+    --text: #e8e8e8;
+    --muted: #555;
+    --sub: #888;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { background:var(--black); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(180deg, #1e1e1e 0%, #141414 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px;
+    position: sticky; top:0; z-index:100;
+  }
+  .header-inner { display:flex; align-items:center; gap:12px; }
+  .logo-badge {
+    width:40px; height:40px; border-radius:10px; flex-shrink:0;
+    background: linear-gradient(135deg,#888 0%,#C0C0C0 50%,#888 100%);
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .header h1 { font-size:16px; font-weight:800; letter-spacing:-.3px; }
+  .header p { font-size:10px; color:var(--muted); font-family:monospace; letter-spacing:1.5px; margin-top:2px; }
+  .header-right { margin-left:auto; }
+  .phase-badge {
+    background:#D4AF3722; border:1px solid #D4AF3755;
+    color:var(--gold); font-size:10px; font-family:monospace;
+    padding:4px 10px; border-radius:20px; font-weight:700; letter-spacing:1px;
+  }
+
+  /* ── NAV TABS ── */
+  .tab-bar {
+    background:var(--dark);
+    border-bottom:1px solid var(--border);
+    display:flex; overflow-x:auto; scrollbar-width:none;
+  }
+  .tab-bar::-webkit-scrollbar { display:none; }
+  .tab {
+    flex-shrink:0; padding:12px 16px;
+    font-size:12px; font-weight:700; color:var(--muted);
+    border:none; background:transparent; cursor:pointer;
+    border-bottom:2px solid transparent; transition:all .15s;
+    letter-spacing:.3px; white-space:nowrap;
+  }
+  .tab.active { color:#fff; border-bottom-color:var(--chrome); }
+
+  /* ── MAIN ── */
+  .main { padding:16px; display:flex; flex-direction:column; gap:16px; max-width:600px; margin:0 auto; }
+
+  /* ── CARDS ── */
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; overflow:hidden;
+  }
+  .card-head {
+    padding:14px 16px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card-icon {
+    width:32px; height:32px; border-radius:8px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .card-head h2 { font-size:14px; font-weight:800; letter-spacing:-.2px; }
+  .card-head p { font-size:11px; color:var(--sub); margin-top:2px; }
+  .card-body { padding:14px 16px; }
+
+  /* ── CHECKLIST ── */
+  .checklist { display:flex; flex-direction:column; gap:2px; }
+  .check-item {
+    display:flex; align-items:flex-start; gap:12px;
+    padding:10px 12px; border-radius:10px;
+    cursor:pointer; transition:background .1s; user-select:none;
+  }
+  .check-item:active { background:#ffffff08; }
+  .check-box {
+    width:20px; height:20px; border-radius:6px; flex-shrink:0; margin-top:1px;
+    border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center;
+    transition:all .15s; font-size:11px;
+  }
+  .check-item.done .check-box { background:var(--green); border-color:var(--green); color:#000; }
+  .check-item.done .check-label { color:var(--muted); text-decoration:line-through; }
+  .check-item.done .check-sub { opacity:.4; }
+  .check-label { font-size:13px; font-weight:600; line-height:1.3; }
+  .check-sub { font-size:11px; color:var(--sub); margin-top:3px; line-height:1.4; }
+  .priority-dot {
+    width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-top:6px; margin-left:auto;
+  }
+  .p-high { background:var(--red); }
+  .p-med { background:var(--gold); }
+  .p-low { background:var(--green); }
+
+  /* Progress bar */
+  .progress-wrap { padding:0 16px 14px; }
+  .progress-label { display:flex; justify-content:space-between; font-size:11px; color:var(--sub); margin-bottom:6px; font-family:monospace; }
+  .progress-bar { height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:2px; background:linear-gradient(90deg,#7ed321,#5aad10); transition:width .4s; }
+
+  /* ── CONTENT CARDS ── */
+  .content-grid { display:flex; flex-direction:column; gap:10px; }
+  .content-piece {
+    background:var(--black); border:1px solid var(--border);
+    border-radius:12px; padding:14px;
+  }
+  .content-piece-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .platform-tag {
+    font-size:9px; font-family:monospace; font-weight:700;
+    padding:3px 8px; border-radius:20px; letter-spacing:1px;
+  }
+  .tag-ig { background:#E1306C22; color:#E1306C; border:1px solid #E1306C44; }
+  .tag-tt { background:#69C9D022; color:#69C9D0; border:1px solid #69C9D044; }
+  .tag-bs { background:#1DB95422; color:#1DB954; border:1px solid #1DB95444; }
+  .tag-all { background:#D4AF3722; color:#D4AF37; border:1px solid #D4AF3744; }
+  .day-label { font-size:10px; color:var(--muted); font-family:monospace; margin-left:auto; }
+  .content-type { font-size:12px; font-weight:700; color:var(--chrome); margin-bottom:4px; }
+  .content-caption {
+    font-size:12px; color:#bbb; line-height:1.6;
+    background:#ffffff05; border-radius:8px; padding:10px;
+    border-left:2px solid var(--border); white-space:pre-wrap; font-family:monospace;
+  }
+  .copy-btn {
+    margin-top:10px; padding:8px 14px; border-radius:8px;
+    background:transparent; border:1px solid var(--border);
+    color:var(--sub); font-size:11px; font-weight:600; cursor:pointer;
+    transition:all .15s; font-family:monospace;
+  }
+  .copy-btn:active { background:#ffffff10; }
+  .copy-btn.copied { border-color:var(--green); color:var(--green); }
+
+  /* ── DM SCRIPTS ── */
+  .dm-card {
+    background:var(--black); border:1px solid var(--border);
+    border-radius:12px; padding:14px; margin-bottom:10px;
+  }
+  .dm-target { font-size:11px; font-family:monospace; color:var(--gold); letter-spacing:1px; margin-bottom:6px; }
+  .dm-note { font-size:11px; color:var(--sub); margin-bottom:10px; line-height:1.5; }
+  .dm-text {
+    font-size:12px; color:#ccc; line-height:1.7;
+    background:#ffffff05; border-radius:8px; padding:12px;
+    border-left:2px solid var(--gold); white-space:pre-wrap;
+  }
+
+  /* ── STRATEGY STEPS ── */
+  .step-list { display:flex; flex-direction:column; gap:0; }
+  .step {
+    display:flex; gap:14px; padding:14px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .step:last-child { border-bottom:none; }
+  .step-num {
+    width:28px; height:28px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:800; font-family:monospace;
+  }
+  .step-body h3 { font-size:13px; font-weight:700; margin-bottom:4px; }
+  .step-body p { font-size:12px; color:var(--sub); line-height:1.6; }
+  .step-body .action {
+    display:inline-block; margin-top:8px;
+    font-size:10px; font-family:monospace; font-weight:700;
+    padding:4px 10px; border-radius:6px; letter-spacing:.5px;
+  }
+
+  /* ── METRIC BOXES ── */
+  .metric-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .metric-box {
+    background:var(--black); border:1px solid var(--border);
+    border-radius:10px; padding:12px;
+  }
+  .metric-val { font-size:22px; font-weight:800; letter-spacing:-1px; }
+  .metric-label { font-size:10px; color:var(--muted); font-family:monospace; margin-top:2px; letter-spacing:.5px; }
+  .metric-sub { font-size:10px; color:var(--sub); margin-top:4px; }
+
+  /* ── WEEK TIMELINE ── */
+  .week-row {
+    display:flex; gap:0; overflow-x:auto;
+    padding-bottom:4px; scrollbar-width:none;
+  }
+  .week-row::-webkit-scrollbar { display:none; }
+  .day-col { flex-shrink:0; width:72px; }
+  .day-name {
+    font-size:9px; font-family:monospace; color:var(--muted);
+    text-align:center; padding:4px 0; letter-spacing:1px;
+  }
+  .day-tasks { display:flex; flex-direction:column; gap:4px; padding:0 3px; }
+  .day-task {
+    border-radius:6px; padding:6px 5px;
+    font-size:9px; line-height:1.3; font-weight:600; text-align:center;
+  }
+  .t-rev { background:#1DB95422; color:#1DB954; border:1px solid #1DB95433; }
+  .t-reach { background:#0a84ff22; color:#0a84ff; border:1px solid #0a84ff33; }
+  .t-eng { background:#D4AF3722; color:#D4AF37; border:1px solid #D4AF3733; }
+  .t-con { background:#bf5af222; color:#bf5af2; border:1px solid #bf5af233; }
+  .t-off { background:#ffffff08; color:var(--muted); border:1px solid var(--border); }
+
+  /* ── HASHTAG BOX ── */
+  .hashtag-grid { display:flex; flex-wrap:wrap; gap:6px; }
+  .htag {
+    background:#ffffff08; border:1px solid var(--border);
+    border-radius:20px; padding:5px 11px;
+    font-size:11px; color:var(--sub); font-family:monospace;
+    cursor:pointer; transition:all .15s;
+  }
+  .htag:active { background:#7ed32122; border-color:var(--green); color:var(--green); }
+  .htag.tier1 { border-color:#ffffff18; color:#888; }
+  .htag.tier2 { border-color:#7ed32133; color:#7ed32199; }
+
+  /* ── HIDDEN SECTIONS ── */
+  .section { display:none; }
+  .section.active { display:flex; flex-direction:column; gap:16px; }
+
+  /* ── ALERT BOX ── */
+  .alert {
+    border-radius:10px; padding:12px 14px;
+    font-size:12px; line-height:1.6;
+  }
+  .alert-gold { background:#D4AF3715; border:1px solid #D4AF3744; color:#D4AF37; }
+  .alert-green { background:#7ed32115; border:1px solid #7ed32144; color:#7ed321; }
+  .alert-chrome { background:#C0C0C015; border:1px solid #C0C0C044; color:#C0C0C0; }
+
+  .section-label {
+    font-size:10px; font-family:monospace; letter-spacing:2px;
+    color:var(--muted); text-transform:uppercase; padding:0 2px;
+  }
+
+  .pill-row { display:flex; flex-wrap:wrap; gap:6px; }
+  .pill {
+    padding:5px 12px; border-radius:20px;
+    font-size:11px; font-weight:600; font-family:monospace;
+  }
+
+  /* toast */
+  #toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:#7ed321; color:#000; font-size:12px; font-weight:700;
+    padding:10px 20px; border-radius:20px; z-index:999;
+    transition:transform .25s; pointer-events:none; white-space:nowrap;
+  }
+  #toast.show { transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-badge">🎵</div>
+    <div>
+      <h1>Launch Dashboard</h1>
+      <p>JAZZY PRODUCTIONS — EST. 2019 ★★★</p>
+    </div>
+    <div class="header-right">
+      <div class="phase-badge">PHASE 1</div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('brand')">🏗 Brand Setup</button>
+  <button class="tab" onclick="showTab('content')">📱 Content Engine</button>
+  <button class="tab" onclick="showTab('outreach')">📩 Outreach</button>
+  <button class="tab" onclick="showTab('sale')">💰 First Sale</button>
+  <button class="tab" onclick="showTab('week')">📅 Week 1 Plan</button>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TAB 1: BRAND SETUP -->
+<!-- ═══════════════════════════════════════════ -->
+<div id="tab-brand" class="section active main">
+
+  <div class="alert alert-gold">
+    ⚡ You have the website + BeatStars live. That's your foundation. These are the gaps that cost you sales right now — close them first.
+  </div>
+
+  <!-- BeatStars checklist -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon" style="background:#1DB95422;">🎧</div>
+      <div>
+        <h2>BeatStars Profile</h2>
+        <p>Your storefront — must look like a real label</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>COMPLETION</span><span id="bs-prog-label">0 / 7</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="bs-progress" style="width:0%"></div></div>
+    </div>
+    <div class="checklist" id="bs-list">
+      <div class="check-item" onclick="toggle(this,'bs')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Chrome logo as profile photo</div><div class="check-sub">Square crop, black background — the full logo, no text clipping</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'bs')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Banner image set</div><div class="check-sub">1500×500px — green low-poly note on one half, chrome logo on other. Use the cover art generator</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'bs')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Bio written with keywords</div><div class="check-sub">"Premium Trap/Drill/R&B beats • Nashville, TN • Since 2019 • Custom exclusives available → jazzyproductions21@gmail.com"</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'bs')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Every beat has cover art</div><div class="check-sub">Use the green note template for Trap/Drill. No blank thumbnails — they kill conversions</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'bs')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Beat titles use the full formula</div><div class="check-sub">Format: [GENRE] "Name" | BPM BPM | Key — e.g. TRAP "Omni" | 140 BPM | Am</div></div>
+        <div class="priority-dot p-med"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'bs')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Tags include type beat keywords</div><div class="check-sub">Add: "Metro Boomin type beat", "Future type beat", "Rod Wave type beat" — match your sound</div></div>
+        <div class="priority-dot p-med"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'bs')">
+        <div class="check-box"></div>
+        <div><div class="check-label">1 free beat enabled</div><div class="check-sub">Free lease = email capture. Pick your most accessible beat, set to free download with email required</div></div>
+        <div class="priority-dot p-med"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instagram checklist -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon" style="background:#E1306C22;">📸</div>
+      <div>
+        <h2>Instagram Profile</h2>
+        <p>First impression for every artist who finds you</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>COMPLETION</span><span id="ig-prog-label">0 / 6</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="ig-progress" style="width:0%"></div></div>
+    </div>
+    <div class="checklist" id="ig-list">
+      <div class="check-item" onclick="toggle(this,'ig')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Username: @jazzyproductions or closest available</div><div class="check-sub">Lock the name. If taken: @jazzyproductions_ or @jazzyprod</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'ig')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Profile photo = chrome logo</div><div class="check-sub">Same image as BeatStars — brand consistency matters more than variety here</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'ig')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Bio locked in</div><div class="check-sub">🎵 Premium Beats | Trap · Drill · R&B | Nashville, TN ✦ Since 2019 | 👇 License a beat</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'ig')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Link: Linktree → BeatStars + Website</div><div class="check-sub">linktree.com is free. Two links: "🎧 Browse Beats" and "🌐 JazzyProductions.com"</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'ig')">
+        <div class="check-box"></div>
+        <div><div class="check-label">5 Story Highlights created</div><div class="check-sub">Beats | Pricing | Artists | Packs | Contact — use chrome cover images for each</div></div>
+        <div class="priority-dot p-med"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'ig')">
+        <div class="check-box"></div>
+        <div><div class="check-label">First 9 posts planned</div><div class="check-sub">The grid IS the brand. 9 posts minimum before you start outreach — looks active, not empty</div></div>
+        <div class="priority-dot p-med"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TikTok checklist -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon" style="background:#69C9D022;">🎵</div>
+      <div>
+        <h2>TikTok Profile</h2>
+        <p>Volume platform — quantity + consistency wins</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>COMPLETION</span><span id="tt-prog-label">0 / 5</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="tt-progress" style="width:0%"></div></div>
+    </div>
+    <div class="checklist" id="tt-list">
+      <div class="check-item" onclick="toggle(this,'tt')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Same username as Instagram</div><div class="check-sub">Cross-platform brand unity. One name, everywhere</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'tt')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Chrome logo as profile photo</div><div class="check-sub">Exact same image — recognition across platforms</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'tt')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Bio: beats + link to IG (until 1k followers)</div><div class="check-sub">"Trap/Drill/R&B Beats 🎵 Nashville • Since 2019 ★★★ — Follow IG for links 👇"</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'tt')">
+        <div class="check-box"></div>
+        <div><div class="check-label">First video posted (any beat preview)</div><div class="check-sub">Just get one up. The algorithm needs content to understand your account</div></div>
+        <div class="priority-dot p-high"></div>
+      </div>
+      <div class="check-item" onclick="toggle(this,'tt')">
+        <div class="check-box"></div>
+        <div><div class="check-label">Notifications on for comments in first hour</div><div class="check-sub">Reply to EVERY comment in the first 60 min of posting — boosts algorithm ranking fast</div></div>
+        <div class="priority-dot p-med"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TAB 2: CONTENT ENGINE -->
+<!-- ═══════════════════════════════════════════ -->
+<div id="tab-content" class="section main">
+
+  <div class="alert alert-chrome">
+    🎯 These are your first 7 posts — ready to copy-paste. Each one is engineered for reach, engagement, or revenue. Post them in this order.
+  </div>
+
+  <div class="section-label">WEEK 1 — POST IN THIS ORDER</div>
+
+  <div class="content-grid">
+
+    <!-- Post 1 -->
+    <div class="content-piece">
+      <div class="content-piece-head">
+        <div class="platform-tag tag-ig">INSTAGRAM</div>
+        <div class="platform-tag tag-tt">TIKTOK</div>
+        <div class="day-label">DAY 1 · REEL</div>
+      </div>
+      <div class="content-type">🔥 First Drop — Best Beat, Hard Hook</div>
+      <div style="font-size:11px;color:var(--sub);margin-bottom:8px;line-height:1.5;">Play the hardest 30 sec of your best beat over the green note cover art. Start MID-beat — no intro. End with logo fade.</div>
+      <div class="content-caption">TRAP "OMNI" 🖤
+
+Hard. Clean. Yours.
+
+This one's for the artist who's ready to go crazy.
+License link in bio 👆
+
+#trapbeats #beatsforsale #hiphopbeats #trapproducer
+#nashvilleproducer #jazzyproductions #typebeat
+#newmusic #rapper #unsigned</div>
+      <button class="copy-btn" onclick="copyText(this, 'TRAP "OMNI" 🖤\n\nHard. Clean. Yours.\n\nThis one\'s for the artist who\'s ready to go crazy.\nLicense link in bio 👆\n\n#trapbeats #beatsforsale #hiphopbeats #trapproducer\n#nashvilleproducer #jazzyproductions #typebeat\n#newmusic #rapper #unsigned')">Copy Caption</button>
+    </div>
+
+    <!-- Post 2 -->
+    <div class="content-piece">
+      <div class="content-piece-head">
+        <div class="platform-tag tag-tt">TIKTOK</div>
+        <div class="day-label">DAY 2 · PROCESS</div>
+      </div>
+      <div class="content-type">🎹 Beat From Scratch Timelapse</div>
+      <div style="font-size:11px;color:var(--sub);margin-bottom:8px;line-height:1.5;">Record your screen while making a beat. Speed it up 4-8x. No talking needed. Just the DAW and the music. 30-45 seconds.</div>
+      <div class="content-caption">Made this in 2 hours 🎹
+
+Watch the whole thing — the switch at the end is different
+
+Follow for new beats every week
+#beatmaker #producerlife #trapproducer #hiphopproducer
+#daw #flstudio #beatmaking #musicproducer
+#jazzyproductions #nashville</div>
+      <button class="copy-btn" onclick="copyText(this, 'Made this in 2 hours 🎹\n\nWatch the whole thing — the switch at the end is different\n\nFollow for new beats every week\n#beatmaker #producerlife #trapproducer #hiphopproducer\n#daw #flstudio #beatmaking #musicproducer\n#jazzyproductions #nashville')">Copy Caption</button>
+    </div>
+
+    <!-- Post 3 -->
+    <div class="content-piece">
+      <div class="content-piece-head">
+        <div class="platform-tag tag-ig">INSTAGRAM</div>
+        <div class="day-label">DAY 3 · STATIC</div>
+      </div>
+      <div class="content-type">🎨 Brand Statement Post</div>
+      <div style="font-size:11px;color:var(--sub);margin-bottom:8px;line-height:1.5;">Post the chrome Jazzy Productions logo on black. No beat, no product push. Just presence. Let the brand speak.</div>
+      <div class="content-caption">Jazzy Productions.
+Since 2019. Nashville, TN. ★★★
+
+Premium beats for artists who are serious about their craft.
+
+Every beat is built to give you an advantage.
+Link in bio.
+
+#jazzyproductions #nashvilleproducer #beatmaker
+#hiphopbeats #trapbeats #premiumbeats</div>
+      <button class="copy-btn" onclick="copyText(this, 'Jazzy Productions.\nSince 2019. Nashville, TN. ★★★\n\nPremium beats for artists who are serious about their craft.\n\nEvery beat is built to give you an advantage.\nLink in bio.\n\n#jazzyproductions #nashvilleproducer #beatmaker\n#hiphopbeats #trapbeats #premiumbeats')">Copy Caption</button>
+    </div>
+
+    <!-- Post 4 -->
+    <div class="content-piece">
+      <div class="content-piece-head">
+        <div class="platform-tag tag-ig">INSTAGRAM</div>
+        <div class="platform-tag tag-tt">TIKTOK</div>
+        <div class="day-label">DAY 4 · ENGAGEMENT</div>
+      </div>
+      <div class="content-type">⚔️ Beat vs Beat — A or B?</div>
+      <div style="font-size:11px;color:var(--sub);margin-bottom:8px;line-height:1.5;">Cut two 15-sec beat previews back to back. Text overlay: "A" then "B". Comments = the algorithm. Simple. Effective.</div>
+      <div class="content-caption">BEAT A or BEAT B? 🎵
+
+Drop your vote in the comments — winner gets posted tomorrow
+
+A = dark trap 🖤
+B = melodic wave 🌊
+
+Which one are you writing to?
+
+#trapbeats #beatsforsale #beatmaker #hiphop
+#jazzyproductions #newbeat #rapper #artist</div>
+      <button class="copy-btn" onclick="copyText(this, 'BEAT A or BEAT B? 🎵\n\nDrop your vote in the comments — winner gets posted tomorrow\n\nA = dark trap 🖤\nB = melodic wave 🌊\n\nWhich one are you writing to?\n\n#trapbeats #beatsforsale #beatmaker #hiphop\n#jazzyproductions #newbeat #rapper #artist')">Copy Caption</button>
+    </div>
+
+    <!-- Post 5 -->
+    <div class="content-piece">
+      <div class="content-piece-head">
+        <div class="platform-tag tag-ig">INSTAGRAM</div>
+        <div class="platform-tag tag-tt">TIKTOK</div>
+        <div class="day-label">DAY 5 · REVENUE</div>
+      </div>
+      <div class="content-type">💰 Weekend Drop — Full Campaign</div>
+      <div style="font-size:11px;color:var(--sub);margin-bottom:8px;line-height:1.5;">Your hardest beat. Reel + Story + BeatStars repost all on the same day. Friday 9AM is peak discovery time for artists.</div>
+      <div class="content-caption">NEW BEAT JUST DROPPED 🔥
+
+"[BEAT NAME]" — available now on BeatStars
+
+This one's built for artists who mean business.
+Lease starts at $29.99 | Exclusive available
+
+🎧 Full preview → link in bio
+
+#beatsforsale #trapbeats #exclusivebeats
+#beatmaker #hiphopbeats #jazzyproductions
+#newmusic #rap #artist #unsigned</div>
+      <button class="copy-btn" onclick="copyText(this, 'NEW BEAT JUST DROPPED 🔥\n\n\"[BEAT NAME]\" — available now on BeatStars\n\nThis one\'s built for artists who mean business.\nLease starts at $29.99 | Exclusive available\n\n🎧 Full preview → link in bio\n\n#beatsforsale #trapbeats #exclusivebeats\n#beatmaker #hiphopbeats #jazzyproductions\n#newmusic #rap #artist #unsigned')">Copy Caption</button>
+    </div>
+
+    <!-- Post 6 -->
+    <div class="content-piece">
+      <div class="content-piece-head">
+        <div class="platform-tag tag-tt">TIKTOK</div>
+        <div class="day-label">DAY 6 · VIRAL</div>
+      </div>
+      <div class="content-type">🎤 "This Beat Needs a Rapper"</div>
+      <div style="font-size:11px;color:var(--sub);margin-bottom:8px;line-height:1.5;">Play the beat. Literally say or text-overlay "this beat needs a rapper — who's hopping on this?" Opens duets. Invites UGC. Massive comment driver.</div>
+      <div class="content-caption">This beat needs a rapper RIGHT NOW 🎤
+
+Duet this if you got bars
+Or drop a 🔥 if you want the lease info
+
+I'm watching the comments 👀
+
+#rapper #hiphop #freestyle #typebeat
+#beatmaker #trapbeats #jazzyproductions
+#freeverse #bars #unsigned</div>
+      <button class="copy-btn" onclick="copyText(this, 'This beat needs a rapper RIGHT NOW 🎤\n\nDuet this if you got bars\nOr drop a 🔥 if you want the lease info\n\nI\'m watching the comments 👀\n\n#rapper #hiphop #freestyle #typebeat\n#beatmaker #trapbeats #jazzyproductions\n#freeverse #bars #unsigned')">Copy Caption</button>
+    </div>
+
+    <!-- Post 7 -->
+    <div class="content-piece">
+      <div class="content-piece-head">
+        <div class="platform-tag tag-ig">INSTAGRAM</div>
+        <div class="day-label">DAY 7 · EDUCATION</div>
+      </div>
+      <div class="content-type">📚 "What Does a Beat License Include?"</div>
+      <div style="font-size:11px;color:var(--sub);margin-bottom:8px;line-height:1.5;">Carousel post. 5 slides. Demystifies licensing for artists who are curious but confused. Positions you as the expert and drives DMs.</div>
+      <div class="content-caption">Artists always ask: "what do I actually get when I license a beat?" 🎵
+
+Swipe to see exactly what you get with each tier 👉
+
+Basic Lease → MP3 file, up to 50k streams
+Premium Lease → WAV + MP3, unlimited non-profit
+Exclusive → You own it. Nobody else gets it.
+
+Questions? DM me or check the link in bio.
+Jazz Productions has been building hits since 2019 ★★★
+
+#beatsforsale #leaseabeat #hiphopbeats
+#musicbusiness #rappers #unsigned #jazzyproductions</div>
+      <button class="copy-btn" onclick="copyText(this, 'Artists always ask: "what do I actually get when I license a beat?" 🎵\n\nSwipe to see exactly what you get with each tier 👉\n\nBasic Lease → MP3 file, up to 50k streams\nPremium Lease → WAV + MP3, unlimited non-profit\nExclusive → You own it. Nobody else gets it.\n\nQuestions? DM me or check the link in bio.\nJazzy Productions has been building hits since 2019 ★★★\n\n#beatsforsale #leaseabeat #hiphopbeats\n#musicbusiness #rappers #unsigned #jazzyproductions')">Copy Caption</button>
+    </div>
+
+  </div>
+
+  <!-- Hashtag master list -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon" style="background:#ffffff10;">#</div>
+      <div><h2>Hashtag Master Bank</h2><p>Tap any to copy it</p></div>
+    </div>
+    <div class="card-body">
+      <div style="font-size:10px;color:var(--sub);font-family:monospace;margin-bottom:8px;">BROAD REACH (use 3–4 per post)</div>
+      <div class="hashtag-grid" style="margin-bottom:14px;">
+        <span class="htag tier1" onclick="copyTag(this)">#trapbeats</span>
+        <span class="htag tier1" onclick="copyTag(this)">#hiphopbeats</span>
+        <span class="htag tier1" onclick="copyTag(this)">#beatsforsale</span>
+        <span class="htag tier1" onclick="copyTag(this)">#typebeat</span>
+        <span class="htag tier1" onclick="copyTag(this)">#beatmaker</span>
+        <span class="htag tier1" onclick="copyTag(this)">#rapper</span>
+        <span class="htag tier1" onclick="copyTag(this)">#hiphop</span>
+        <span class="htag tier1" onclick="copyTag(this)">#newmusic</span>
+      </div>
+      <div style="font-size:10px;color:var(--sub);font-family:monospace;margin-bottom:8px;">NICHE (use 4–6 per post)</div>
+      <div class="hashtag-grid" style="margin-bottom:14px;">
+        <span class="htag tier2" onclick="copyTag(this)">#drillbeats</span>
+        <span class="htag tier2" onclick="copyTag(this)">#exclusivebeats</span>
+        <span class="htag tier2" onclick="copyTag(this)">#trapproducer</span>
+        <span class="htag tier2" onclick="copyTag(this)">#premiumbeats</span>
+        <span class="htag tier2" onclick="copyTag(this)">#musicproducer</span>
+        <span class="htag tier2" onclick="copyTag(this)">#producerlife</span>
+        <span class="htag tier2" onclick="copyTag(this)">#leaseabeat</span>
+        <span class="htag tier2" onclick="copyTag(this)">#unsigned</span>
+        <span class="htag tier2" onclick="copyTag(this)">#nashvilleproducer</span>
+        <span class="htag tier2" onclick="copyTag(this)">#beatmaking</span>
+      </div>
+      <div style="font-size:10px;color:var(--sub);font-family:monospace;margin-bottom:8px;">BRANDED (always include 1–2)</div>
+      <div class="hashtag-grid">
+        <span class="htag" style="border-color:#C0C0C044;color:#C0C0C0;" onclick="copyTag(this)">#jazzyproductions</span>
+        <span class="htag" style="border-color:#C0C0C044;color:#C0C0C0;" onclick="copyTag(this)">#jazzyprod</span>
+        <span class="htag" style="border-color:#C0C0C044;color:#C0C0C0;" onclick="copyTag(this)">#jazzybeats</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TAB 3: OUTREACH -->
+<!-- ═══════════════════════════════════════════ -->
+<div id="tab-outreach" class="section main">
+
+  <div class="alert alert-gold">
+    💡 Don't wait for artists to find you. The first sale almost always comes from YOU reaching out — not the algorithm. These scripts work.
+  </div>
+
+  <div class="section-label">WHO TO TARGET FIRST</div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num" style="background:#1DB95422;color:#1DB954;">1</div>
+          <div class="step-body">
+            <h3>Local Nashville Rappers & Artists</h3>
+            <p>Search Instagram: "nashville rapper", "nashville artist", "615 rapper". These artists are close enough for real collaboration and more likely to respond to a local producer.</p>
+            <span class="action" style="background:#1DB95422;color:#1DB954;">Search IG: "nashville rapper 2024"</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#0a84ff22;color:#0a84ff;">2</div>
+          <div class="step-body">
+            <h3>Artists Under 10k Followers Who Post Consistently</h3>
+            <p>They're active, they're hungry, and they actually READ their DMs. Big artists ignore DMs. 2k–8k follower artists are your buyers.</p>
+            <span class="action" style="background:#0a84ff22;color:#0a84ff;">Filter by: recent posts + small following</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#bf5af222;color:#bf5af2;">3</div>
+          <div class="step-body">
+            <h3>Artists Using Beats Already (Not Originals)</h3>
+            <p>Search TikTok + IG for artists posting rap content with beat tags. They're already buying beats — make yours the better option.</p>
+            <span class="action" style="background:#bf5af222;color:#bf5af2;">Search TikTok: "trap type beat" recent</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#D4AF3722;color:#D4AF37;">4</div>
+          <div class="step-body">
+            <h3>Comment on Rap Videos Before DMing</h3>
+            <p>Leave a genuine comment on 2–3 of their posts first. Then DM. You're not a cold stranger anymore — your name is already in their notifications.</p>
+            <span class="action" style="background:#D4AF3722;color:#D4AF37;">Warm up for 2 days, then DM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">DM SCRIPTS — COPY & CUSTOMIZE</div>
+
+  <div class="dm-card">
+    <div class="dm-target">SCRIPT 1 — COLD DM (First Contact)</div>
+    <div class="dm-note">Use after commenting on their posts. Reference something specific about THEM — don't send a copy-paste that reads like spam.</div>
+    <div class="dm-text">Yo [Name], I been watching your music — that [specific song/video] was hard 🔥
+
+I'm Jazzy, producer out of Nashville. I make trap/drill beats and I think my sound would go crazy with your style.
+
+Got a catalog on BeatStars — link in my bio. Leases start at $30, exclusives available if you want something nobody else has.
+
+Lmk if you want me to send you something specific 🎵</div>
+    <button class="copy-btn" onclick="copyText(this, 'Yo [Name], I been watching your music — that [specific song/video] was hard 🔥\n\nI\'m Jazzy, producer out of Nashville. I make trap/drill beats and I think my sound would go crazy with your style.\n\nGot a catalog on BeatStars — link in my bio. Leases start at $30, exclusives available if you want something nobody else has.\n\nLmk if you want me to send you something specific 🎵')" style="margin-top:10px;">Copy Script</button>
+  </div>
+
+  <div class="dm-card">
+    <div class="dm-target">SCRIPT 2 — FREE BEAT OFFER (Fastest Way to First Relationship)</div>
+    <div class="dm-note">Offer a free beat to one artist you genuinely believe in. If they blow up on it, that's your best marketing ever. Pick wisely — someone active and hungry.</div>
+    <div class="dm-text">Yo [Name] — I'm a producer out of Nashville (Jazzy Productions, since 2019) and I got a beat I made that literally sounds like it was built for you.
+
+I want to give it to you free — no strings. Just want to hear what you do with it.
+
+If you want it, I'll send the file right now. What's your email?</div>
+    <button class="copy-btn" onclick="copyText(this, 'Yo [Name] — I\'m a producer out of Nashville (Jazzy Productions, since 2019) and I got a beat I made that literally sounds like it was built for you.\n\nI want to give it to you free — no strings. Just want to hear what you do with it.\n\nIf you want it, I\'ll send the file right now. What\'s your email?')" style="margin-top:10px;">Copy Script</button>
+  </div>
+
+  <div class="dm-card">
+    <div class="dm-target">SCRIPT 3 — FOLLOW-UP (If No Reply After 4 Days)</div>
+    <div class="dm-note">One follow-up only. Don't be pushy. Keep it short. Make it easy to say yes.</div>
+    <div class="dm-text">Hey [Name] — just bumping this in case it got buried 🎵
+
+Got new beats dropping this week — if you want to hear something specific (dark trap, melodic, drill) just say the word and I'll pull the right one for you.
+
+Either way keep doing your thing 🔥</div>
+    <button class="copy-btn" onclick="copyText(this, 'Hey [Name] — just bumping this in case it got buried 🎵\n\nGot new beats dropping this week — if you want to hear something specific (dark trap, melodic, drill) just say the word and I\'ll pull the right one for you.\n\nEither way keep doing your thing 🔥')" style="margin-top:10px;">Copy Script</button>
+  </div>
+
+  <div class="dm-card">
+    <div class="dm-target">SCRIPT 4 — COMMENT REPLY → DM BRIDGE</div>
+    <div class="dm-note">When an artist comments "🔥" or "where do I get this" on your post — this is your hottest lead. Respond fast.</div>
+    <div class="dm-text">Appreciate it! 🔥 Just sent you a DM with the link and pricing — check it when you get a chance 🎵</div>
+    <button class="copy-btn" onclick="copyText(this, 'Appreciate it! 🔥 Just sent you a DM with the link and pricing — check it when you get a chance 🎵')" style="margin-top:10px;">Copy Script</button>
+  </div>
+
+  <div class="alert alert-green">
+    📊 Target: Send 10 real, personalized DMs per day for the first 2 weeks. At a 10% conversion rate that's 14 real conversations. One of those becomes your first sale.
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TAB 4: FIRST SALE -->
+<!-- ═══════════════════════════════════════════ -->
+<div id="tab-sale" class="section main">
+
+  <div class="alert alert-gold">
+    🎯 Goal: First lease sold ($29–$50) within 14 days of full launch. Here's the exact funnel that gets you there.
+  </div>
+
+  <div class="metric-row">
+    <div class="metric-box">
+      <div class="metric-val" style="color:var(--green);">$29</div>
+      <div class="metric-label">LEASE FLOOR</div>
+      <div class="metric-sub">Entry price. Don't go lower.</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val" style="color:var(--gold);">14</div>
+      <div class="metric-label">DAYS TO SALE</div>
+      <div class="metric-sub">Realistic if you execute daily</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val" style="color:var(--chrome);">10</div>
+      <div class="metric-label">DMs / DAY</div>
+      <div class="metric-sub">Non-negotiable in week 1</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val" style="color:var(--purple);">7</div>
+      <div class="metric-label">POSTS WEEK 1</div>
+      <div class="metric-sub">One per day, different formats</div>
+    </div>
+  </div>
+
+  <div class="section-label">THE EXACT FUNNEL</div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num" style="background:#C0C0C022;color:#C0C0C0;">A</div>
+          <div class="step-body">
+            <h3>Artist Discovers You</h3>
+            <p>Via TikTok algorithm, IG hashtag search, BeatStars search, or your DM. Every post you make and every DM you send is a door they can walk through.</p>
+            <span class="action" style="background:#C0C0C022;color:#C0C0C0;">Action: Post daily + DM 10 artists</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#0a84ff22;color:#0a84ff;">B</div>
+          <div class="step-body">
+            <h3>They Check Your Profile</h3>
+            <p>Bio hooks them, logo builds trust, Linktree gives them two clear paths: BeatStars or your website. The grid looks like a real operation — not a ghost account.</p>
+            <span class="action" style="background:#0a84ff22;color:#0a84ff;">Requirement: Brand setup complete before outreach</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#1DB95422;color:#1DB954;">C</div>
+          <div class="step-body">
+            <h3>They Listen on BeatStars</h3>
+            <p>Cover art + title formula makes them click. The tag "Jazzy Productions" in the audio watermark builds subconscious credibility. Multiple beats = catalog confidence.</p>
+            <span class="action" style="background:#1DB95422;color:#1DB954;">Requirement: 5+ beats live with cover art</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#D4AF3722;color:#D4AF37;">D</div>
+          <div class="step-body">
+            <h3>They DM or Comment</h3>
+            <p>This is the hottest moment. Reply within 15 minutes if possible. Ask what they're working on. Recommend the specific beat that fits their style — be a curator, not a salesperson.</p>
+            <span class="action" style="background:#D4AF3722;color:#D4AF37;">Use Script 4 from Outreach tab</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#bf5af222;color:#bf5af2;">E</div>
+          <div class="step-body">
+            <h3>They Buy the Lease</h3>
+            <p>BeatStars handles payment, delivery, and the license agreement automatically. You get notified + paid. Screenshot the notification and post a "first sale" moment on Stories — social proof builds the next sale.</p>
+            <span class="action" style="background:#bf5af222;color:#bf5af2;">🔥 Post the W publicly</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">PRICING THAT CONVERTS</div>
+
+  <div class="card">
+    <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="background:var(--black);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">MP3 Lease</div>
+            <div style="font-size:11px;color:var(--sub);margin-top:3px;">MP3 file • Up to 50k streams • Non-exclusive</div>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--green);">$29.99</div>
+        </div>
+      </div>
+      <div style="background:var(--black);border:1px solid #C0C0C044;border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">WAV Lease <span style="font-size:10px;color:var(--chrome);margin-left:6px;">POPULAR</span></div>
+            <div style="font-size:11px;color:var(--sub);margin-top:3px;">WAV + MP3 • 100k streams • Non-exclusive</div>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--chrome);">$49.99</div>
+        </div>
+      </div>
+      <div style="background:var(--black);border:1px solid var(--gold)44;border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Unlimited Lease</div>
+            <div style="font-size:11px;color:var(--sub);margin-top:3px;">WAV + Stems • Unlimited streams • Non-exclusive</div>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--gold);">$99.99</div>
+        </div>
+      </div>
+      <div style="background:var(--black);border:1px solid #bf5af244;border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Exclusive</div>
+            <div style="font-size:11px;color:var(--sub);margin-top:3px;">Full ownership • All files • Beat removed from store</div>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--purple);">$299+</div>
+        </div>
+      </div>
+      <div class="alert alert-chrome" style="margin-top:4px;">
+        💡 Never go below $29.99. Cheap beats attract artists who don't invest in their music. Price signals quality.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">AFTER THE FIRST SALE</div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="step-list">
+        <div class="step">
+          <div class="step-num" style="background:#1DB95422;color:#1DB954;">1</div>
+          <div class="step-body">
+            <h3>Screenshot the notification — post it on Stories</h3>
+            <p>"First lease sold 🎵 Thank you to every artist supporting Jazzy Productions ★★★" — social proof converts the next buyer faster than any ad.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#0a84ff22;color:#0a84ff;">2</div>
+          <div class="step-body">
+            <h3>Follow up with the buyer</h3>
+            <p>DM them: "Appreciate the support — tag me when the song drops, I want to repost it." Their finished song = your best advertisement.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#D4AF3722;color:#D4AF37;">3</div>
+          <div class="step-body">
+            <h3>Drop a new beat within 48 hours</h3>
+            <p>Momentum compounds. The algorithm noticed your engagement spike from the launch. Hit it again while it's warm.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TAB 5: WEEK 1 PLAN -->
+<!-- ═══════════════════════════════════════════ -->
+<div id="tab-week" class="section main">
+
+  <div class="alert alert-chrome">
+    📅 This is your exact execution plan for the first 7 days. Each day has one primary task and one content output. Don't overthink it — just execute.
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon" style="background:#D4AF3722;">📅</div>
+      <div><h2>Week 1 Schedule</h2><p>Day-by-day execution — no guessing</p></div>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="step-list" style="padding:0 16px;">
+
+        <div class="step">
+          <div class="step-num" style="background:#C0C0C022;color:#C0C0C0;font-size:9px;">MON</div>
+          <div class="step-body">
+            <h3>🏗 Brand Lock Day</h3>
+            <p>Complete ALL brand setup checklist items. BeatStars profile, IG bio, TikTok bio. Cover art on every beat. Don't post yet — get the storefront right first.</p>
+            <div class="pill-row" style="margin-top:8px;">
+              <span class="pill" style="background:#C0C0C022;color:#C0C0C0;font-size:10px;">BeatStars</span>
+              <span class="pill" style="background:#C0C0C022;color:#C0C0C0;font-size:10px;">IG Setup</span>
+              <span class="pill" style="background:#C0C0C022;color:#C0C0C0;font-size:10px;">TikTok Setup</span>
+              <span class="pill" style="background:#C0C0C022;color:#C0C0C0;font-size:10px;">Cover Art</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num" style="background:#E1306C22;color:#E1306C;font-size:9px;">TUE</div>
+          <div class="step-body">
+            <h3>🔥 First Drop + DM Sprint</h3>
+            <p>Post your best beat as a Reel (IG) + Video (TikTok). Use Post 1 caption from Content Engine. Then DM 10 artists — use Script 1 from Outreach tab.</p>
+            <div class="pill-row" style="margin-top:8px;">
+              <span class="pill" style="background:#E1306C22;color:#E1306C;font-size:10px;">Post Beat Reel</span>
+              <span class="pill" style="background:#69C9D022;color:#69C9D0;font-size:10px;">TikTok Upload</span>
+              <span class="pill" style="background:#D4AF3722;color:#D4AF37;font-size:10px;">10 DMs Sent</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num" style="background:#69C9D022;color:#69C9D0;font-size:9px;">WED</div>
+          <div class="step-body">
+            <h3>🎹 Process Content Day</h3>
+            <p>Record a beat-making timelapse in your DAW. Post on TikTok (Post 2 caption). Reply to every comment from yesterday's posts. DM 10 more artists.</p>
+            <div class="pill-row" style="margin-top:8px;">
+              <span class="pill" style="background:#69C9D022;color:#69C9D0;font-size:10px;">Timelapse TikTok</span>
+              <span class="pill" style="background:#D4AF3722;color:#D4AF37;font-size:10px;">Reply Comments</span>
+              <span class="pill" style="background:#D4AF3722;color:#D4AF37;font-size:10px;">10 DMs</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num" style="background:#bf5af222;color:#bf5af2;font-size:9px;">THU</div>
+          <div class="step-body">
+            <h3>🎨 Brand Post + Beat vs Beat</h3>
+            <p>Post the chrome logo static (Post 3) on IG. Post Beat vs Beat (Post 4) on TikTok + IG. Repost your BeatStars listing. Keep engaging with comments.</p>
+            <div class="pill-row" style="margin-top:8px;">
+              <span class="pill" style="background:#bf5af222;color:#bf5af2;font-size:10px;">Brand Post IG</span>
+              <span class="pill" style="background:#bf5af222;color:#bf5af2;font-size:10px;">Beat vs Beat</span>
+              <span class="pill" style="background:#1DB95422;color:#1DB954;font-size:10px;">BeatStars Repost</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num" style="background:#1DB95422;color:#1DB954;font-size:9px;">FRI</div>
+          <div class="step-body">
+            <h3>💰 Revenue Day — Weekend Drop</h3>
+            <p>9AM: Post 5 (Weekend Drop) on IG + TikTok. Add IG Story with link sticker. Repost on BeatStars. This is your biggest push of the week. DM 10 artists specifically about this beat.</p>
+            <div class="pill-row" style="margin-top:8px;">
+              <span class="pill" style="background:#1DB95422;color:#1DB954;font-size:10px;">IG Reel 9AM</span>
+              <span class="pill" style="background:#1DB95422;color:#1DB954;font-size:10px;">TikTok</span>
+              <span class="pill" style="background:#1DB95422;color:#1DB954;font-size:10px;">IG Story</span>
+              <span class="pill" style="background:#1DB95422;color:#1DB954;font-size:10px;">10 DMs</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num" style="background:#0a84ff22;color:#0a84ff;font-size:9px;">SAT</div>
+          <div class="step-body">
+            <h3>🎤 "Rapper Needed" + Community Day</h3>
+            <p>Post 6 (This beat needs a rapper) on TikTok. Post an IG Story poll: "Trap or Melodic — what do you want next week?" Respond to every DM and comment.</p>
+            <div class="pill-row" style="margin-top:8px;">
+              <span class="pill" style="background:#0a84ff22;color:#0a84ff;font-size:10px;">TikTok Post</span>
+              <span class="pill" style="background:#0a84ff22;color:#0a84ff;font-size:10px;">IG Story Poll</span>
+              <span class="pill" style="background:#0a84ff22;color:#0a84ff;font-size:10px;">Inbox Sweep</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num" style="background:#D4AF3722;color:#D4AF37;font-size:9px;">SUN</div>
+          <div class="step-body">
+            <h3>📊 Review + Plan Week 2</h3>
+            <p>Check analytics: which post got most reach? Which DM got a reply? Double down on what worked. Post 7 (Education carousel) on IG. Plan next week's beats and cover art.</p>
+            <div class="pill-row" style="margin-top:8px;">
+              <span class="pill" style="background:#D4AF3722;color:#D4AF37;font-size:10px;">Analytics Review</span>
+              <span class="pill" style="background:#D4AF3722;color:#D4AF37;font-size:10px;">Education Post</span>
+              <span class="pill" style="background:#D4AF3722;color:#D4AF37;font-size:10px;">Week 2 Plan</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon" style="background:#7ed32122;">📈</div>
+      <div><h2>Success Metrics — Week 1</h2><p>How you know it's working</p></div>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--black);border-radius:8px;border:1px solid var(--border);">
+        <span style="font-size:12px;color:#bbb;">DMs sent</span>
+        <span style="font-size:13px;font-weight:700;color:var(--chrome);">50+</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--black);border-radius:8px;border:1px solid var(--border);">
+        <span style="font-size:12px;color:#bbb;">Posts published</span>
+        <span style="font-size:13px;font-weight:700;color:var(--chrome);">7</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--black);border-radius:8px;border:1px solid var(--border);">
+        <span style="font-size:12px;color:#bbb;">DM replies received</span>
+        <span style="font-size:13px;font-weight:700;color:var(--gold);">5+</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--black);border-radius:8px;border:1px solid var(--border);">
+        <span style="font-size:12px;color:#bbb;">BeatStars plays</span>
+        <span style="font-size:13px;font-weight:700;color:var(--gold);">50+</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--black);border-radius:8px;border:1px solid #1DB95444;">
+        <span style="font-size:12px;color:#bbb;">First sale</span>
+        <span style="font-size:13px;font-weight:700;color:var(--green);">Goal: 1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-green">
+    🏆 The first sale won't come from going viral. It'll come from posting consistently + reaching out personally + having a clean storefront. All three, every day. That's the whole game in week 1.
+  </div>
+
+</div>
+
+<div id="toast">Copied ✓</div>
+
+<script>
+// Tab switching
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Checklist
+const counts = { bs: 0, ig: 0, tt: 0 };
+const totals = { bs: 7, ig: 6, tt: 5 };
+
+function toggle(el, prefix) {
+  el.classList.toggle('done');
+  counts[prefix] = document.querySelectorAll(`#${prefix}-list .check-item.done`).length;
+  const pct = (counts[prefix] / totals[prefix]) * 100;
+  document.getElementById(`${prefix}-progress`).style.width = pct + '%';
+  document.getElementById(`${prefix}-prog-label`).textContent = `${counts[prefix]} / ${totals[prefix]}`;
+  if (el.classList.contains('done')) el.querySelector('.check-box').textContent = '✓';
+  else el.querySelector('.check-box').textContent = '';
+}
+
+// Copy text
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    showToast();
+    setTimeout(() => {
+      btn.textContent = 'Copy Caption';
+      btn.classList.remove('copied');
+    }, 2500);
+  });
+}
+
+// Copy hashtag
+function copyTag(el) {
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const orig = el.style.cssText;
+    el.style.background = '#7ed32122';
+    el.style.borderColor = '#7ed321';
+    el.style.color = '#7ed321';
+    showToast(el.textContent + ' copied');
+    setTimeout(() => { el.style.cssText = orig; }, 1500);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || 'Copied ✓';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+
+</body>
+</html>
